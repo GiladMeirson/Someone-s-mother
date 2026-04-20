@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>אמא של מישהו</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Join Screen -->
+    <div id="join-screen" class="screen active">
+      <div class="screen-content">
+        <h1 class="game-title">🎭 אמא של מישהו 🎭</h1>
+        <p class="subtitle">משחק חברתי מטורף</p>
+
+        <div class="card">
+          <label for="player-name">השם שלך:</label>
+          <input
+            type="text"
+            id="player-name"
+            placeholder="הכנס שם..."
+            maxlength="20"
+            autocomplete="off"
+          />
+
+          <div class="button-group">
+            <button id="create-room-btn" class="btn btn-primary">
+              צור חדר חדש
+            </button>
+          </div>
+
+          <div class="divider">
+            <span>או</span>
+          </div>
+
+          <label for="room-code-input">קוד חדר:</label>
+          <input
+            type="text"
+            id="room-code-input"
+            placeholder="הכנס קוד חדר..."
+            maxlength="10"
+            autocomplete="off"
+          />
+          <button id="join-room-btn" class="btn btn-secondary">
+            הצטרף לחדר
+          </button>
+        </div>
+
+        <div class="help-text">
+          <p>🎯 משחק ניחושים מצחיק לחברים</p>
+          <p>👥 מינימום 3 שחקנים</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lobby Screen -->
+    <div id="lobby-screen" class="screen">
+      <div class="screen-content">
+        <h2>חדר המתנה</h2>
+
+        <div class="room-code-display card">
+          <span>קוד החדר:</span>
+          <div class="code-box">
+            <span id="room-code-text">----</span>
+            <button id="copy-code-btn" class="btn btn-small">העתק</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>שחקנים מחוברים</h3>
+          <div id="lobby-players-list" class="players-list">
+            <!-- Players will be dynamically added here -->
+          </div>
+        </div>
+
+        <div id="lobby-status" class="status-box">
+          <p id="lobby-status-text">ממתינים לשחקנים נוספים...</p>
+        </div>
+
+        <div class="button-group">
+          <button id="ready-btn" class="btn btn-primary">אני מוכן! ✓</button>
+          <button id="start-game-btn" class="btn btn-success" disabled>
+            התחל משחק 🎮
+          </button>
+        </div>
+
+        <button id="leave-room-btn" class="btn btn-danger btn-small">
+          עזוב חדר
+        </button>
+      </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="screen">
+      <div class="screen-content game-layout">
+        <!-- Header with association meter -->
+        <div class="game-header">
+          <div class="association-meter">
+            <div class="meter-label">רמת שיוך</div>
+            <div class="meter-bar">
+              <div id="association-fill" class="meter-fill"></div>
+            </div>
+            <div id="association-percent" class="meter-percent">0%</div>
+          </div>
+          <div id="candidates-count" class="candidates-info">
+            מועמדים: <span>0</span> / <span>0</span>
+          </div>
+        </div>
+
+        <!-- Current chooser display -->
+        <div id="chooser-display" class="card chooser-card">
+          <span class="chooser-label">הבוחר הנוכחי:</span>
+          <span id="current-chooser-name" class="chooser-name">---</span>
+        </div>
+
+        <!-- Secret choice panel (chooser only) -->
+        <div id="secret-choice-panel" class="card hidden">
+          <h3>🤫 בחר את האמא הסודית</h3>
+          <p class="help-text-inline">בחר שחקן - האמא שלו תהיה המטרה</p>
+          <div id="choice-players-grid" class="players-grid">
+            <!-- Player buttons will be added here -->
+          </div>
+          <button id="confirm-choice-btn" class="btn btn-primary" disabled>
+            אשר בחירה ✓
+          </button>
+        </div>
+
+        <!-- Waiting for choice message -->
+        <div id="waiting-choice-msg" class="card hidden">
+          <div class="waiting-spinner"></div>
+          <p>הבוחר בוחר את האמא הסודית...</p>
+        </div>
+
+        <!-- Question/Answer Section -->
+        <div id="qa-section" class="card hidden">
+          <!-- Question input (non-chooser) -->
+          <div id="question-input-section" class="hidden">
+            <h4>שאל שאלת כן/לא:</h4>
+            <p class="help-text-inline">
+              דוגמה: "האם זו אמא של מישהו שגר בתל אביב?"
+            </p>
+            <div class="input-group">
+              <input
+                type="text"
+                id="question-input"
+                placeholder="האם זו אמא של מישהו ש...?"
+                maxlength="200"
+              />
+              <button id="ask-question-btn" class="btn btn-primary">שאל</button>
+            </div>
+          </div>
+
+          <!-- Answer controls (chooser only) -->
+          <div id="answer-section" class="hidden">
+            <div id="pending-question-display" class="pending-question">
+              <span class="question-mark">❓</span>
+              <span id="pending-question-text"></span>
+            </div>
+
+            <div class="answer-buttons">
+              <button id="answer-yes-btn" class="btn btn-yes">כן ✓</button>
+              <button id="answer-no-btn" class="btn btn-no">לא ✗</button>
+            </div>
+
+            <div id="tagging-section" class="hidden">
+              <h4>סמן את השחקנים שמתאימים לרמז:</h4>
+              <div id="tagging-players-grid" class="players-grid tagging-mode">
+                <!-- Checkboxes will be added here -->
+              </div>
+              <button id="confirm-answer-btn" class="btn btn-primary">
+                אשר תשובה
+              </button>
+            </div>
+          </div>
+
+          <!-- Guess button (non-chooser) -->
+          <div id="guess-section" class="hidden">
+            <button id="make-guess-btn" class="btn btn-warning">
+              🎯 נחש את המטרה
+            </button>
+          </div>
+
+          <!-- Guess panel -->
+          <div id="guess-panel" class="hidden">
+            <h4>נחש מי המטרה:</h4>
+            <div id="guess-players-grid" class="players-grid">
+              <!-- Player buttons will be added here -->
+            </div>
+            <div class="button-group">
+              <button id="confirm-guess-btn" class="btn btn-warning" disabled>
+                אשר ניחוש
+              </button>
+              <button id="cancel-guess-btn" class="btn btn-secondary">
+                ביטול
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Candidates display -->
+        <div id="candidates-section" class="card hidden">
+          <h4>מועמדים אפשריים:</h4>
+          <div id="candidates-grid" class="players-grid candidates-mode">
+            <!-- Candidates will be shown here -->
+          </div>
+        </div>
+
+        <!-- Question log -->
+        <div id="question-log" class="card">
+          <h4>📜 יומן שאלות</h4>
+          <div id="log-entries" class="log-entries">
+            <p class="log-empty">עדיין לא נשאלו שאלות</p>
+          </div>
+        </div>
+
+        <!-- Round controls -->
+        <div id="round-controls" class="hidden">
+          <button id="new-round-btn" class="btn btn-primary">
+            סיבוב חדש 🔄
+          </button>
+          <button id="back-to-lobby-btn" class="btn btn-secondary">
+            חזרה ללובי
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Explosion Overlay -->
+    <div id="explosion-overlay" class="overlay hidden">
+      <div class="explosion-content">
+        <div class="explosion-particles"></div>
+        <h1 class="explosion-text">💥 הגעת לרמת שיוך של 100%! 💥</h1>
+        <p class="explosion-subtitle">המשחק התפוצץ!</p>
+        <div id="explosion-reveal" class="reveal-box">
+          <p>המטרה הייתה:</p>
+          <span id="revealed-target" class="revealed-name">---</span>
+        </div>
+        <button id="explosion-continue-btn" class="btn btn-primary btn-large">
+          המשך 🎮
+        </button>
+      </div>
+    </div>
+
+    <!-- Success Overlay -->
+    <div id="success-overlay" class="overlay hidden">
+      <div class="success-content">
+        <h1 class="success-text">🎉 ניחוש נכון! 🎉</h1>
+        <div class="reveal-box">
+          <p id="guesser-name-display">--- ניחש נכון!</p>
+          <p>המטרה הייתה:</p>
+          <span id="success-revealed-target" class="revealed-name">---</span>
+        </div>
+        <button id="success-continue-btn" class="btn btn-primary btn-large">
+          המשך 🎮
+        </button>
+      </div>
+    </div>
+
+    <!-- Connection loading overlay -->
+    <div id="loading-overlay" class="overlay hidden">
+      <div class="loading-content">
+        <div class="loading-spinner"></div>
+        <p id="loading-text">מתחבר...</p>
+      </div>
+    </div>
+
+    <!-- PeerJS Library -->
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
